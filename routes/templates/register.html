@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-top: 40px;
+    }
+    .auth-card {
+        padding: 30px;
+        border-radius: 20px;
+        background: var(--bg-color);
+        box-shadow: 8px 8px 16px var(--shadow-dark),
+                    -8px -8px 16px var(--shadow-light);
+        width: 320px;
+        box-sizing: border-box;
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        color: var(--primary-blue);
+    }
+    .error {
+        color: #d32f2f;
+        text-align: center;
+        margin-bottom: 10px;
+        font-weight: 600;
+    }
+    input {
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: none;
+        border-radius: 10px;
+        background: var(--bg-color);
+        box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                    inset -4px -4px 8px var(--shadow-light);
+        font-family: inherit;
+        box-sizing: border-box;
+        outline: none;
+        color: var(--text-color);
+    }
+    button {
+        width: 100%;
+        padding: 12px;
+        margin-top: 10px;
+        border: none;
+        border-radius: 10px;
+        background: var(--bg-color);
+        box-shadow: 4px 4px 8px var(--shadow-dark),
+                    -4px -4px 8px var(--shadow-light);
+        cursor: pointer;
+        font-weight: bold;
+        color: var(--primary-blue);
+        transition: 0.2s;
+        font-family: inherit;
+    }
+    button:hover {
+        box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                    inset -4px -4px 8px var(--shadow-light);
+    }
+    .links-area {
+        text-align: center;
+        margin-top: 20px;
+        font-size: 14px;
+        color: var(--text-color);
+    }
+    .links-area a {
+        color: var(--primary-blue);
+        text-decoration: none;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Register</h2>
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+        <form method="POST">
+            {% csrf_token %}
+            <div>
+                <input type="text" name="username" placeholder="Username" required>
+            </div>
+            <div>
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit">Register</button>
+        </form>
+        <div class="links-area">
+            Already have an account? <a href="{% url 'login' %}">Login here</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

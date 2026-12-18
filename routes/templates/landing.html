@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Safety Route System - Route Navigator</title>
+    <style>
+        /* CSS Reset & Variables */
+        :root {
+            --primary-blue: #4a6cf7;
+            --primary-dark: #3a56c5;
+            --text-dark: #333333;
+            --text-light: #6b7280;
+            --bg-light: #e0e5ec;
+            --white: #e0e5ec;
+            --shadow: 6px 6px 12px #c8ccd1, -6px -6px 12px #ffffff;
+            --shadow-hover: inset 4px 4px 8px #c8ccd1, inset -4px -4px 8px #ffffff;
+            --radius-md: 15px;
+            --radius-btn: 10px;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--white);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        a {
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            box-sizing: border-box;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            background-color: #e0e5ec;
+            box-shadow: 4px 4px 10px #c8ccd1, -4px -4px 10px #ffffff;
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar-brand {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary-blue);
+            letter-spacing: -0.5px;
+        }
+
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .nav-link:hover {
+            color: var(--primary-blue);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            font-weight: 600;
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            border: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #e0e5ec;
+            color: var(--text-dark) !important;
+            box-shadow: 4px 4px 8px #c8ccd1, -4px -4px 8px #ffffff;
+        }
+
+        .btn-primary:hover {
+            box-shadow: inset 4px 4px 8px #c8ccd1, inset -4px -4px 8px #ffffff;
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+
+        .btn-outline:hover {
+            background-color: rgba(74, 108, 247, 0.05);
+        }
+
+        /* HERO SECTION */
+        .hero {
+            padding: 100px 0 80px;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 24px;
+            line-height: 1.1;
+            letter-spacing: -1px;
+            color: var(--text-dark);
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--text-light);
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* FEATURES SECTION */
+        .features {
+            padding: 80px 0;
+            background-color: var(--bg-light);
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-dark);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: var(--white);
+            padding: 40px 30px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .feature-icon {
+            font-size: 36px;
+            margin-bottom: 20px;
+            color: var(--primary-blue);
+        }
+
+        .feature-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .feature-desc {
+            color: var(--text-light);
+            font-size: 16px;
+        }
+
+        /* HOW IT WORKS SECTION */
+        .how-it-works {
+            padding: 80px 0;
+        }
+
+        .steps-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 30px;
+            margin-top: 50px;
+            position: relative;
+        }
+
+        .step-item {
+            flex: 1;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background-color: var(--primary-blue);
+            color: var(--white);
+            font-size: 24px;
+            font-weight: 700;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .step-title {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .step-desc {
+            color: var(--text-light);
+        }
+
+        /* CTA SECTION */
+        .cta {
+            padding: 80px 0;
+            background-color: var(--bg-light);
+            text-align: center;
+        }
+
+        .cta-title {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 30px;
+        }
+
+        /* FOOTER */
+        .footer {
+            padding: 40px 0;
+            border-top: none;
+            box-shadow: inset 0 6px 12px rgba(0,0,0,0.02);
+            text-align: center;
+        }
+
+        .footer p {
+            color: var(--text-light);
+            margin: 5px 0;
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 992px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 36px;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-container {
+                flex-direction: column;
+                gap: 40px;
+            }
+            .step-item {
+                width: 100%;
+            }
+            .hero-buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'landing' %}" class="navbar-brand">Route Navigator</a>
+            <div class="navbar-nav">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                    <a href="{% url 'logout' %}" class="nav-link">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="nav-link">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 8px 16px;">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+            <h1 class="hero-title">Find the Safest Route,<br>Not Just the Fastest</h1>
+            <p class="hero-subtitle">AI-powered route suggestions using traffic, weather, and road safety protocols dynamically adjusting your path securely.</p>
+            <div class="hero-buttons">
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'home' %}" class="btn btn-primary">Try Now</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-primary">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Why Choose Route Navigator?</h2>
+                <p style="color: var(--text-light); font-size: 18px;">Built purposefully maintaining advanced architectural algorithms natively.</p>
+            </div>
+            <div class="features-grid">
+                <!-- Card 1 -->
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3 class="feature-title">AI Route Analysis</h3>
+                    <p class="feature-desc">Utilizes advanced machine learning logic ensuring multiple algorithms calculate safe routes actively avoiding hazards perfectly.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="feature-card">
+                    <div class="feature-icon">🚦</div>
+                    <h3 class="feature-title">Traffic Awareness</h3>
+                    <p class="feature-desc">Dynamically queries real-time regional congestion analytics allowing safe navigation around highly delayed infrastructure grids.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="feature-card">
+                    <div class="feature-icon">⛅</div>
+                    <h3 class="feature-title">Weather-Based Safety</h3>
+                    <p class="feature-desc">Predictive modeling accounts for climate and precipitation minimizing accidents securely across rainy or hazardous topologies.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS SECTION -->
+    <section class="how-it-works">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">How It Works</h2>
+            </div>
+            <div class="steps-container">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <h3 class="step-title">Enter route</h3>
+                    <p class="step-desc">Select your starting position and final destination within our simplified interactive application.</p>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <h3 class="step-title">AI analyzes conditions</h3>
+                    <p class="step-desc">Our backend intelligently evaluates live variables rendering precise algorithmic decisions continuously.</p>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <h3 class="step-title">Get safest route</h3>
+                    <p class="step-desc">Initiate turn-by-turn guidance reliably traversing across recommended pathways seamlessly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section class="cta">
+        <div class="container">
+            <h2 class="cta-title">Start Your Safe Journey Today</h2>
+            {% if request.user.is_authenticated %}
+                <a href="{% url 'home' %}" class="btn btn-primary" style="padding: 16px 32px; font-size: 18px;">Find Safe Route</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary" style="padding: 16px 32px; font-size: 18px;">Find Safe Route</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Route Navigator.</p>
+            <p>Built for safer driving</p>
+        </div>
+    </footer>
+
+</body>
+</html>

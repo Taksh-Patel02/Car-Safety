@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .auth-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        margin-top: 40px;
+    }
+    .auth-card {
+        padding: 30px;
+        border-radius: 20px;
+        background: var(--bg-color);
+        box-shadow: 8px 8px 16px var(--shadow-dark),
+                    -8px -8px 16px var(--shadow-light);
+        width: 320px;
+        box-sizing: border-box;
+        text-align: center;
+    }
+    h2 {
+        margin-bottom: 20px;
+        color: var(--primary-blue);
+    }
+    .btn-submit {
+        width: 100%;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 15px;
+        border: none;
+        background-color: var(--bg-color);
+        color: var(--primary-blue);
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 6px 6px 12px var(--shadow-dark), 
+                    -6px -6px 12px var(--shadow-light);
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+        box-sizing: border-box;
+    }
+    .btn-submit:hover {
+        box-shadow: 2px 2px 5px var(--shadow-dark), 
+                    -2px -2px 5px var(--shadow-light);
+        transform: translateY(1px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Welcome, {{ request.user.username }}!</h2>
+        <a href="{% url 'home' %}" class="btn-submit">Start new route</a>
+    </div>
+</div>
+{% endblock %}

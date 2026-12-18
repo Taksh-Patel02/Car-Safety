@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Safety Route</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #e0e5ec;
+            --shadow-light: #ffffff;
+            --shadow-dark: #a3b1c6;
+            --primary-blue: #4361EE;
+            --text-color: #4a5568;
+            --success-color: #2e7d32;
+            --text-light: #718096;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Space Grotesk', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+            box-sizing: border-box;
+            padding: 20px;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            margin-bottom: 30px;
+            background-color: var(--bg-color);
+            border-radius: 15px;
+            box-shadow: 6px 6px 12px var(--shadow-dark),
+                        -6px -6px 12px var(--shadow-light);
+            width: 100%;
+            max-width: 800px;
+            box-sizing: border-box;
+        }
+
+        .navbar .logo {
+            font-weight: 700;
+            color: var(--primary-blue);
+            font-size: 18px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .nav-links span {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .nav-links a.primary {
+            color: var(--primary-blue);
+            box-shadow: 4px 4px 8px var(--shadow-dark),
+                        -4px -4px 8px var(--shadow-light);
+        }
+
+        .nav-links a.primary:hover {
+            box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                        inset -4px -4px 8px var(--shadow-light);
+        }
+
+        .nav-links a.secondary {
+            color: var(--text-color);
+            box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                        inset -4px -4px 8px var(--shadow-light);
+        }
+
+        .nav-links a.secondary:hover {
+            box-shadow: 4px 4px 8px var(--shadow-dark),
+                        -4px -4px 8px var(--shadow-light);
+        }
+        
+        .nav-links a.danger {
+            color: #d32f2f;
+            box-shadow: 4px 4px 8px var(--shadow-dark),
+                        -4px -4px 8px var(--shadow-light);
+        }
+        
+        .nav-links a.danger:hover {
+            box-shadow: inset 4px 4px 8px var(--shadow-dark),
+                        inset -4px -4px 8px var(--shadow-light);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="navbar">
+        <div class="logo">Route Navigator</div>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <span>Hello {{ user.username }}</span>
+                <a href="{% url 'dashboard' %}" class="primary">Dashboard</a>
+                <a href="{% url 'home' %}" class="secondary">Home</a>
+                <a href="{% url 'history' %}" class="secondary">History</a>
+                <a href="{% url 'logout' %}" class="danger">Logout</a>
+            {% else %}
+                <a href="{% url 'login' %}" class="primary">Login</a>
+                <a href="{% url 'register' %}" class="secondary">Register</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% block content %}
+    {% endblock %}
+</body>
+</html>

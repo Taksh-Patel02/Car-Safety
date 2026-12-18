@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .container {
+        width: 100%;
+        max-width: 400px;
+        padding: 20px;
+        margin: auto;
+    }
+    .card {
+        background-color: var(--bg-color);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 8px 8px 15px var(--shadow-dark), 
+                    -8px -8px 15px var(--shadow-light);
+        text-align: center;
+    }
+    h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--primary-blue);
+    }
+    p {
+        font-size: 14px;
+        margin-bottom: 30px;
+        opacity: 0.8;
+    }
+    .form-group {
+        margin-bottom: 20px;
+        text-align: left;
+    }
+    label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        margin-left: 5px;
+        letter-spacing: 0.05em;
+    }
+    select, .vehicle-option {
+        width: 100%;
+        padding: 12px 15px;
+        border-radius: 12px;
+        border: none;
+        background-color: var(--bg-color);
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--text-color);
+        box-shadow: inset 4px 4px 8px var(--shadow-dark), 
+                    inset -4px -4px 8px var(--shadow-light);
+        outline: none;
+        appearance: none;
+    }
+    .vehicle-selection {
+        display: flex;
+        gap: 15px;
+        margin-top: 5px;
+    }
+    .vehicle-option {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 15px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 4px 4px 8px var(--shadow-dark), 
+                    -4px -4px 8px var(--shadow-light);
+        border-radius: 12px;
+    }
+    .vehicle-option.active {
+        box-shadow: inset 4px 4px 8px var(--shadow-dark), 
+                    inset -4px -4px 8px var(--shadow-light);
+        color: var(--primary-blue);
+    }
+    .btn-submit {
+        width: 100%;
+        padding: 15px;
+        margin-top: 20px;
+        border-radius: 15px;
+        border: none;
+        background-color: var(--bg-color);
+        color: var(--primary-blue);
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow: 6px 6px 12px var(--shadow-dark), 
+                    -6px -6px 12px var(--shadow-light);
+        transition: all 0.2s ease;
+    }
+    .btn-submit:hover {
+        box-shadow: 2px 2px 5px var(--shadow-dark), 
+                    -2px -2px 5px var(--shadow-light);
+        transform: translateY(1px);
+    }
+    .btn-submit:active {
+        box-shadow: inset 4px 4px 8px var(--shadow-dark), 
+                    inset -4px -4px 8px var(--shadow-light);
+        transform: translateY(2px);
+    }
+    .error-box {
+        background-color: #ffe5e5;
+        color: #d32f2f;
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        box-shadow: 6px 6px 12px #c8c8c8, -6px -6px 12px #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+    }
+    @media (max-width: 480px) {
+        .container {
+            padding: 15px;
+        }
+        .card {
+            padding: 20px;
+        }
+    }
+    /* Spinner CSS Loader */
+    #loader {
+        text-align: center;
+        margin-top: 25px;
+        color: var(--primary-blue);
+        font-weight: 600;
+    }
+    .spinner {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 6px solid var(--bg-color);
+        border-top: 6px solid var(--primary-blue);
+        animation: spin 1.2s linear infinite;
+        margin: 0 auto 10px auto;
+        box-shadow: 6px 6px 12px var(--shadow-dark),
+                    -6px -6px 12px var(--shadow-light);
+    }
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h1>Route Navigator</h1>
+        <p>Plan your secure journey with intelligent navigation.</p>
+        
+        <div id="error-container" class="error-box" style="{% if not error %}display: none;{% endif %}">
+            {{ error|default:'' }}
+        </div>
+
+        <form method="POST" action="" id="route-form">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Departure Point</label>
+                <select name="source">
+                    <option value="" disabled selected>Select starting area</option>
+                    {% for area in areas %}
+                        <option value="{{ area.id }}">{{ area.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Final Destination</label>
+                <select name="destination">
+                    <option value="" disabled selected>Select arrival area</option>
+                    {% for area in areas %}
+                        <option value="{{ area.id }}">{{ area.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Vehicle Class</label>
+                <div class="vehicle-selection">
+                    <div class="vehicle-option active" onclick="this.parentElement.querySelectorAll('.vehicle-option').forEach(el => el.classList.remove('active')); this.classList.add('active'); document.getElementsByName('vehicle')[0].value='car';">
+                        <span>Car</span>
+                    </div>
+                    <div class="vehicle-option" onclick="this.parentElement.querySelectorAll('.vehicle-option').forEach(el => el.classList.remove('active')); this.classList.add('active'); document.getElementsByName('vehicle')[0].value='two_wheeler';">
+                        <span>Two-Wheeler</span>
+                    </div>
+                </div>
+                <input type="hidden" name="vehicle" value="car">
+            </div>
+
+            <button type="submit" class="btn-submit" id="submit-btn">
+                Generate Safe Route
+            </button>
+        </form>
+
+        <div id="loader" style="display:none;">
+            <div class="spinner"></div>
+            <p style="margin: 0; font-size: 14px;">Analyzing safest route...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const routeForm = document.getElementById('route-form');
+    const sourceSelect = document.querySelector('select[name="source"]');
+    const destSelect = document.querySelector('select[name="destination"]');
+    const errorContainer = document.getElementById('error-container');
+
+    window.addEventListener("pageshow", function () {
+        const loader = document.getElementById("loader");
+        const btn = document.getElementById("submit-btn");
+
+        if (loader) loader.style.display = "none";
+
+        if (btn) {
+            btn.disabled = false;
+            btn.innerText = "Generate Safe Route";
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+        }
+    });
+
+    window.onload = function () {
+        const loader = document.getElementById("loader");
+        const btn = document.getElementById("submit-btn");
+
+        if (loader) loader.style.display = "none";
+
+        if (btn) {
+            btn.disabled = false;
+            btn.innerText = "Generate Safe Route";
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+        }
+    };
+
+    routeForm.addEventListener('submit', function(e) {
+        const source = sourceSelect.value;
+        const dest = destSelect.value;
+
+        if (source && dest && source === dest) {
+            e.preventDefault();
+            errorContainer.innerText = "Source and destination cannot be the same";
+            errorContainer.style.display = "block";
+        } else {
+            const submitBtn = document.getElementById('submit-btn');
+            const loader = document.getElementById('loader');
+            
+            submitBtn.disabled = true;
+            submitBtn.innerText = "Analyzing...";
+            submitBtn.style.opacity = "0.7";
+            submitBtn.style.cursor = "not-allowed";
+            loader.style.display = "block";
+            errorContainer.style.display = "none";
+        }
+    });
+
+    sourceSelect.addEventListener('change', function() {
+        const selectedSource = this.value;
+        for (let i = 0; i < destSelect.options.length; i++) {
+            const opt = destSelect.options[i];
+            if (opt.value && opt.value === selectedSource) {
+                opt.hidden = true;
+                opt.style.display = 'none';
+            } else if (opt.value) {
+                opt.hidden = false;
+                opt.style.display = '';
+            }
+        }
+        if (destSelect.value === selectedSource) {
+            destSelect.value = "";
+        }
+    });
+</script>
+{% endblock %}

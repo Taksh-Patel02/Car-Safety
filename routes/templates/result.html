@@ -1,0 +1,371 @@
+{% extends 'base.html' %}
+
+{% block extra_head %}
+<style>
+    .container {
+        width: 100%;
+        max-width: 600px;
+        background-color: var(--bg-color);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 8px 8px 15px var(--shadow-dark),
+            -8px -8px 15px var(--shadow-light);
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin: auto;
+    }
+
+    h1 {
+        font-size: 24px;
+        font-weight: 700;
+        margin: 0;
+        margin-bottom: 5px;
+        color: var(--primary-blue);
+        text-align: center;
+    }
+
+    .subtitle {
+        text-align: center;
+        font-size: 14px;
+        color: var(--text-light);
+        margin-top: 0;
+        margin-bottom: 20px;
+    }
+
+    .card {
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: inset 4px 4px 8px var(--shadow-dark),
+            inset -4px -4px 8px var(--shadow-light);
+        background-color: var(--bg-color);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .best-route-card {
+        box-shadow: 4px 4px 8px var(--shadow-dark),
+            -4px -4px 8px var(--shadow-light);
+        border: 2px solid rgba(67, 97, 238, 0.1);
+    }
+
+    .best-route-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--primary-blue);
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .badge-success {
+        background-color: rgba(46, 125, 50, 0.1);
+        color: var(--success-color);
+        padding: 5px 10px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        background-color: var(--bg-color);
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 4px 4px 8px var(--shadow-dark),
+            -4px -4px 8px var(--shadow-light);
+        text-align: center;
+    }
+
+    .info-label {
+        font-size: 12px;
+        color: var(--text-light);
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        margin-bottom: 5px;
+    }
+
+    .info-val {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-color);
+    }
+
+    .route-text {
+        font-weight: 600;
+        font-size: 15px;
+        color: var(--text-color);
+    }
+
+    .explanation {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text-color);
+    }
+
+    .explanation-box {
+        line-height: 1.5;
+    }
+
+    #explanation-text {
+        max-height: 60px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        margin: 5px 0 0 0;
+    }
+
+    #explanation-text.expanded {
+        max-height: none;
+    }
+
+    #toggle-btn {
+        margin-top: 10px;
+        background: none;
+        border: none;
+        color: #4361EE;
+        cursor: pointer;
+        font-weight: 600;
+        padding: 0;
+        font-family: inherit;
+    }
+
+    .alt-route-card {
+        background-color: var(--bg-color);
+        padding: 15px 20px;
+        border-radius: 12px;
+        box-shadow: inset 4px 4px 8px var(--shadow-dark),
+            inset -4px -4px 8px var(--shadow-light);
+    }
+
+    .alt-label {
+        font-size: 16px;
+        color: var(--text-color);
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .route-score-bar {
+        width: 100%;
+        height: 10px;
+        background-color: var(--bg-color);
+        border-radius: 5px;
+        margin-top: 5px;
+        margin-bottom: 5px;
+        overflow: hidden;
+        box-shadow: inset 2px 2px 5px var(--shadow-dark),
+            inset -2px -2px 5px var(--shadow-light);
+    }
+
+    .score-fill {
+        height: 100%;
+        border-radius: 5px;
+        transition: width 1s ease-in-out;
+    }
+
+    .score-good {
+        background-color: var(--success-color);
+    }
+
+    .score-mod {
+        background-color: #f59e0b;
+    }
+
+    .score-bad {
+        background-color: #d32f2f;
+    }
+
+    .route-score-text {
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-light);
+        text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .buttons {
+            flex-direction: column;
+        }
+
+        .btn {
+            padding: 18px;
+            font-size: 18px;
+        }
+    }
+
+    .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .btn {
+        width: 100%;
+        padding: 15px;
+        border-radius: 15px;
+        border: none;
+        background-color: var(--bg-color);
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 16px;
+        cursor: pointer;
+        text-decoration: none;
+        text-align: center;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .btn-maps {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        width: 100%;
+        color: var(--primary-blue);
+        box-shadow: 6px 6px 12px var(--shadow-dark),
+            -6px -6px 12px var(--shadow-light);
+    }
+
+    .btn-maps:hover {
+        box-shadow: 2px 2px 5px var(--shadow-dark),
+            -2px -2px 5px var(--shadow-light);
+        transform: translateY(1px);
+    }
+
+    .btn-maps:active {
+        box-shadow: inset 4px 4px 8px var(--shadow-dark),
+            inset -4px -4px 8px var(--shadow-light);
+        transform: translateY(2px);
+    }
+
+    .btn-back {
+        color: var(--text-light);
+        box-shadow: inset 4px 4px 8px var(--shadow-dark),
+            inset -4px -4px 8px var(--shadow-light);
+        font-size: 14px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div>
+        <h1>Route Analysis</h1>
+        <p class="subtitle">{{ source }} to {{ destination }}</p>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-label">🚦 Traffic</span>
+            <span class="info-val">{{ traffic }}</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">⛅ Weather</span>
+            <span class="info-val">{{ weather }}</span>
+        </div>
+    </div>
+
+    <div class="card {% if best_route == route1 %}best-route-card{% else %}alt-route-card{% endif %}">
+        <div class="{% if best_route == route1 %}best-route-header{% else %}alt-label{% endif %}">
+            Route 1 {% if best_route == route1 %}<span class="badge-success">Recommended</span>{% endif %}
+        </div>
+        <div class="route-text">
+            🛣️ {{ route1 }}
+        </div>
+
+        <div class="route-score-text">
+            <span>Safety Score</span>
+            <span>{{ route1_score }}/100</span>
+        </div>
+        <div class="route-score-bar">
+            <div class="score-fill {% if route1_score >= 80 %}score-good{% elif route1_score >= 50 %}score-mod{% else %}score-bad{% endif %}"
+                style="width: {{ route1_score }}%;"></div>
+        </div>
+
+        {% if best_route == route1 %}
+        <div class="explanation">
+            <strong>Why:</strong>
+            <div class="explanation-box">
+                <p id="explanation-text">{{ explanation|linebreaksbr }}</p>
+                <button id="toggle-btn">Read more</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if route2 and route2 != "Alternative Route" %}
+    <div class="card {% if best_route == route2 %}best-route-card{% else %}alt-route-card{% endif %}">
+        <div class="{% if best_route == route2 %}best-route-header{% else %}alt-label{% endif %}">
+            Route 2 {% if best_route == route2 %}<span class="badge-success">Recommended</span>{% endif %}
+        </div>
+        <div class="route-text">
+            🛣️ {{ route2 }}
+        </div>
+
+        <div class="route-score-text">
+            <span>Safety Score</span>
+            <span>{{ route2_score }}/100</span>
+        </div>
+        <div class="route-score-bar">
+            <div class="score-fill {% if route2_score >= 80 %}score-good{% elif route2_score >= 50 %}score-mod{% else %}score-bad{% endif %}"
+                style="width: {{ route2_score }}%;"></div>
+        </div>
+
+        {% if best_route == route2 %}
+        <div class="explanation">
+            <strong>Why:</strong>
+            <div class="explanation-box">
+                <p id="explanation-text">{{ explanation|linebreaksbr }}</p>
+                <button id="toggle-btn">Read more</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="buttons">
+        <a href="https://www.google.com/maps/dir/?api=1&origin={{ source|urlencode }}&destination={{ destination|urlencode }}&travelmode=driving"
+            target="_blank" class="btn btn-maps">
+            Open in Google Maps 🚀
+        </a>
+
+        <a href="javascript:history.back()" class="btn btn-back">
+            &larr; Calculate New Route
+        </a>
+    </div>
+</div>
+
+<script>
+    const btn = document.getElementById("toggle-btn");
+    const expText = document.getElementById("explanation-text");
+
+    if (btn && expText) {
+        btn.addEventListener("click", function () {
+            expText.classList.toggle("expanded");
+            if (expText.classList.contains("expanded")) {
+                btn.innerText = "Show less";
+            } else {
+                btn.innerText = "Read more";
+            }
+        });
+    }
+</script>
+{% endblock %}
